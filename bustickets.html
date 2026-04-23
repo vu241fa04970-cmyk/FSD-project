@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BusTickets — Smart Bus Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg:#0f1117;--bg2:#181b23;--card:#1e222d;--card2:#252a37;
+            --border:#2a2f3e;--fg:#e8eaed;--muted:#8b8fa3;
+            --accent:#e89b2d;--accent2:#f0ad4e;--glow:rgba(232,155,45,0.25);
+            --ok:#34d399;--err:#f87171;--info:#60a5fa;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;min-height:100vh}
+        h1,h2,h3,h4,h5,h6{font-family:'Space Grotesk',sans-serif}
+        ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+        .hero-bg{position:relative;background:linear-gradient(160deg,#0f1117 0%,#1a1520 40%,#1f1a12 100%);overflow:hidden}
+        .hero-bg::before{content:'';position:absolute;top:-50%;right:-30%;width:80%;height:200%;background:radial-gradient(ellipse,rgba(232,155,45,.08) 0%,transparent 60%);pointer-events:none}
+        .grid-pat{position:absolute;inset:0;background-image:linear-gradient(rgba(232,155,45,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,155,45,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+        #particles-canvas{position:absolute;inset:0;pointer-events:none}
+
+        .auth-bg{position:fixed;inset:0;background:linear-gradient(160deg,#0f1117 0%,#1a1520 40%,#1f1a12 100%);z-index:100;overflow-y:auto}
+        .auth-bg::before{content:'';position:absolute;top:-30%;right:-20%;width:70%;height:150%;background:radial-gradient(ellipse,rgba(232,155,45,.1) 0%,transparent 60%);pointer-events:none}
+        .auth-bg::after{content:'';position:absolute;bottom:-20%;left:-15%;width:50%;height:120%;background:radial-gradient(ellipse,rgba(232,155,45,.05) 0%,transparent 50%);pointer-events:none}
+        .auth-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(232,155,45,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(232,155,45,.025) 1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+
+        .nav-glass{background:rgba(15,17,23,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:all .3s}
+        .nav-glass.scrolled{background:rgba(15,17,23,.95);box-shadow:0 4px 30px rgba(0,0,0,.3)}
+        .nav-link{position:relative;color:var(--muted);transition:color .3s;font-weight:500;text-decoration:none}
+        .nav-link:hover,.nav-link.active{color:var(--accent)}
+        .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent);transition:width .3s;border-radius:1px}
+        .nav-link:hover::after,.nav-link.active::after{width:100%}
+
+        .btn-p{background:linear-gradient(135deg,var(--accent),#d4891f);color:#0f1117;font-weight:700;padding:12px 28px;border-radius:10px;border:none;cursor:pointer;transition:all .3s;font-family:'Space Grotesk',sans-serif;font-size:.95rem;letter-spacing:.02em;position:relative;overflow:hidden}
+        .btn-p::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.2) 50%,transparent 70%);transform:translateX(-100%);transition:transform .5s}
+        .btn-p:hover::before{transform:translateX(100%)}
+        .btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--glow)}
+        .btn-p:active{transform:translateY(0)}
+        .btn-p:disabled{opacity:.5;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+        .btn-o{background:transparent;color:var(--accent);font-weight:600;padding:10px 24px;border-radius:10px;border:1.5px solid var(--accent);cursor:pointer;transition:all .3s;font-family:'Space Grotesk',sans-serif;font-size:.9rem}
+        .btn-o:hover{background:rgba(232,155,45,.1);transform:translateY(-1px)}
+
+        .s-card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative;overflow:hidden}
+        .s-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),#d4891f,var(--accent))}
+
+        .fi{background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--fg);font-family:'DM Sans',sans-serif;font-size:.95rem;width:100%;transition:all .3s;outline:none}
+        .fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+        .fi::placeholder{color:var(--muted)}
+        .fi.err{border-color:var(--err);box-shadow:0 0 0 3px rgba(248,113,113,.15)}
+        .fi.ok{border-color:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+
+        .fl{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;display:block;font-family:'Space Grotesk',sans-serif}
+        .fe{font-size:.78rem;color:var(--err);margin-top:4px;display:none;align-items:center;gap:4px}
+        .fe.show{display:flex}
+        .fs{font-size:.78rem;color:var(--ok);margin-top:4px;display:none;align-items:center;gap:4px}
+        .fs.show{display:flex}
+
+        .swap-btn{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;transition:all .3s;flex-shrink:0}
+        .swap-btn:hover{transform:rotate(180deg);box-shadow:0 0 20px var(--glow)}
+
+        .bus-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;transition:all .35s;cursor:pointer;position:relative;overflow:hidden}
+        .bus-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(232,155,45,.03),transparent);transition:left .6s}
+        .bus-card:hover::before{left:100%}
+        .bus-card:hover{border-color:rgba(232,155,45,.3);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+
+        .seat{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;cursor:pointer;transition:all .2s;border:1.5px solid var(--border);background:var(--bg2);color:var(--muted);font-family:'Space Grotesk',sans-serif}
+        .seat:hover:not(.booked):not(.sel){border-color:var(--accent);background:rgba(232,155,45,.1);transform:scale(1.08)}
+        .seat.booked{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.3);color:rgba(248,113,113,.5);cursor:not-allowed}
+        .seat.sel{background:rgba(232,155,45,.2);border-color:var(--accent);color:var(--accent);box-shadow:0 0 12px var(--glow)}
+
+        .toast-c{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+        .toast{padding:14px 20px;border-radius:10px;font-size:.9rem;font-weight:500;display:flex;align-items:center;gap:10px;animation:sit .4s ease forwards;min-width:280px;max-width:400px;box-shadow:0 8px 30px rgba(0,0,0,.4);border:1px solid}
+        .toast.ok{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.3);color:var(--ok)}
+        .toast.err{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.3);color:var(--err)}
+        .toast.inf{background:rgba(96,165,250,.15);border-color:rgba(96,165,250,.3);color:var(--info)}
+        .toast.out{animation:sot .3s ease forwards}
+        @keyframes sit{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+        @keyframes sot{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+
+        .modal-o{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;animation:fi .3s ease}
+        .modal-o.on{display:flex}
+        .modal-c{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:500px;width:90%;animation:si .3s ease}
+        @keyframes fi{from{opacity:0}to{opacity:1}}
+        @keyframes si{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+
+        .ticket{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+        .ticket-div{position:relative;height:24px;background:var(--bg);border-top:2px dashed var(--border);border-bottom:2px dashed var(--border)}
+        .ticket-div::before,.ticket-div::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--bg)}
+        .ticket-div::before{left:-12px}.ticket-div::after{right:-12px}
+
+        .spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
+        @keyframes sp{to{transform:rotate(360deg)}}
+        .skeleton{background:linear-gradient(90deg,var(--bg2) 25%,var(--card) 50%,var(--bg2) 75%);background-size:200% 100%;animation:sh 1.5s infinite;border-radius:8px}
+        @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+        .badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-family:'Space Grotesk',sans-serif}
+        .badge-a{background:rgba(232,155,45,.15);color:var(--accent)}
+        .badge-ok{background:rgba(52,211,153,.15);color:var(--ok)}
+        .badge-err{background:rgba(248,113,113,.15);color:var(--err)}
+
+        .stat-n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:2.5rem;color:var(--accent);line-height:1}
+        .sdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+        .sdot.on{background:var(--ok);box-shadow:0 0 8px rgba(52,211,153,.5);animation:pr 2s infinite}
+        @keyframes pr{0%{box-shadow:0 0 0 0 rgba(52,211,153,.4)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+        .auth-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.5);position:relative;overflow:hidden}
+        .auth-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),#f0c97a,var(--accent))}
+
+        .auth-tab{flex:1;padding:12px;text-align:center;font-weight:600;font-family:'Space Grotesk',sans-serif;font-size:.9rem;cursor:pointer;color:var(--muted);background:transparent;border:none;transition:all .3s;position:relative}
+        .auth-tab.on{color:var(--accent)}
+        .auth-tab.on::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:var(--accent);border-radius:1px}
+
+        .pw-wrap{position:relative}
+        .pw-tog{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;font-size:.9rem;transition:color .3s}
+        .pw-tog:hover{color:var(--fg)}
+
+        .social-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--fg);font-weight:600;font-size:.88rem;cursor:pointer;transition:all .3s;font-family:'DM Sans',sans-serif;width:100%}
+        .social-btn:hover{border-color:var(--muted);background:var(--card2)}
+
+        .or-div{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:.8rem}
+        .or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border)}
+
+        .user-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#d4891f);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:700;font-family:'Space Grotesk',sans-serif;font-size:.85rem;flex-shrink:0}
+        .prof-drop{position:absolute;top:calc(100% + 8px);right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px;min-width:220px;box-shadow:0 16px 48px rgba(0,0,0,.5);display:none;z-index:100;animation:si .2s ease}
+        .prof-drop.on{display:block}
+        .prof-drop button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;background:none;color:var(--fg);font-size:.88rem;cursor:pointer;border-radius:8px;transition:background .2s;font-family:'DM Sans',sans-serif;text-align:left}
+        .prof-drop button:hover{background:var(--bg2)}
+        .prof-drop button i{width:18px;color:var(--muted);text-align:center}
+        .prof-drop .dvd{height:1px;background:var(--border);margin:4px 0}
+        .prof-drop .lo{color:var(--err)}.prof-drop .lo i{color:var(--err)}
+
+        .str-meter{height:4px;border-radius:2px;background:var(--border);margin-top:6px;overflow:hidden}
+        .str-fill{height:100%;border-radius:2px;transition:all .3s;width:0%}
+        .str-txt{font-size:.72rem;margin-top:4px;font-weight:600}
+
+        .feature-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;transition:all .35s}
+        .feature-card:hover{border-color:rgba(232,155,45,.2);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+        .feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:16px}
+
+        .mob-menu{position:fixed;inset:0;background:rgba(15,17,23,.98);backdrop-filter:blur(20px);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+        .mob-menu.on{display:flex}
+        .mob-menu a{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:600;color:var(--fg);text-decoration:none;transition:color .3s}
+        .mob-menu a:hover{color:var(--accent)}
+
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+        @media(max-width:768px){.stat-n{font-size:1.8rem}.seat{width:32px;height:32px;font-size:.6rem}}
+    </style>
+</head>
+<body>
+
+<div class="toast-c" id="toastC"></div>
+
+<!-- ======================== AUTH PAGE ======================== -->
+<div class="auth-bg" id="authPage">
+    <div class="auth-grid"></div>
+    <canvas id="authPC" style="position:absolute;inset:0;pointer-events:none;"></canvas>
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <div class="flex items-center justify-between px-6 py-5">
+            <div class="flex items-center gap-3">
+                <div style="background:linear-gradient(135deg,var(--accent),#d4891f);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-bus" style="color:var(--bg);font-size:1rem;"></i></div>
+                <span style="font-family:'Space Grotesk';font-weight:700;font-size:1.2rem;">Bus<span style="color:var(--accent)">Tickets</span></span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-full" style="background:rgba(15,17,23,.6);border:1px solid var(--border);backdrop-filter:blur(10px);">
+                <span class="sdot on"></span>
+                <span style="font-size:.75rem;color:var(--muted);font-family:'Space Grotesk';">API Online</span>
+            </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center px-4 py-8">
+            <div class="w-full max-w-md">
+                <div class="text-center mb-8 sm:mb-10">
+                    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;line-height:1.15;margin-bottom:12px;">Welcome to<br><span style="background:linear-gradient(135deg,var(--accent),#f0c97a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">BusTickets</span></h1>
+                    <p style="color:var(--muted);font-size:1rem;">Sign in to book your next journey</p>
+                </div>
+
+                <div class="auth-card p-6 sm:p-8">
+                    <!-- Tabs -->
+                    <div style="display:flex;border-bottom:1px solid var(--border);margin-bottom:24px;">
+                        <button class="auth-tab on" id="loginTab" onclick="switchTab('login')">Sign In</button>
+                        <button class="auth-tab" id="regTab" onclick="switchTab('register')">Create Account</button>
+                    </div>
+
+                    <!-- LOGIN FORM -->
+                    <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+                        <div class="mb-4">
+                            <label class="fl">Username or Email</label>
+                            <div style="position:relative;">
+                                <i class="fa-solid fa-user" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;"></i>
+                                <input type="text" class="fi" id="loginUser" placeholder="Enter username or email" style="padding-left:40px;" autocomplete="username" oninput="clearErr('loginUser','loginUserErr')">
+                            </div>
+                            <div class="fe" id="loginUserErr"><i class="fa-solid fa-circle-exclamation"></i><span>Enter a username or email</span></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fl">Password</label>
+                            <div class="pw-wrap">
+                                <i class="fa-solid fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;z-index:2;"></i>
+                                <input type="password" class="fi" id="loginPw" placeholder="Enter your password" style="padding-left:40px;padding-right:42px;" autocomplete="current-password" oninput="clearErr('loginPw','loginPwErr')">
+                                <button type="button" class="pw-tog" onclick="togPw('loginPw',this)" aria-label="Toggle password"><i class="fa-solid fa-eye"></i></button>
+                            </div>
+                            <div class="fe" id="loginPwErr"><i class="fa-solid fa-circle-exclamation"></i><span>Password must be at least 4 characters</span></div>
+                        </div>
+                        <div class="flex items-center justify-between mb-6">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.85rem;color:var(--muted);"><input type="checkbox" id="rememberMe" style="accent-color:var(--accent);cursor:pointer;"> Remember me</label>
+                            <button type="button" style="background:none;border:none;color:var(--accent);font-size:.85rem;cursor:pointer;font-weight:600;" onclick="showToast('Password reset link sent','inf')">Forgot password?</button>
+                        </div>
+                        <button type="submit" class="btn-p w-full" id="loginBtn" style="padding:14px 28px;font-size:1rem;">Sign In</button>
+
+                        <!-- Quick demo login -->
+                        <div style="margin-top:16px;padding:14px;background:rgba(232,155,45,.08);border:1px solid rgba(232,155,45,.15);border-radius:10px;">
+                            <p style="font-size:.78rem;color:var(--accent);font-weight:700;margin-bottom:8px;font-family:'Space Grotesk';"><i class="fa-solid fa-bolt" style="margin-right:4px;"></i>QUICK DEMO ACCESS</p>
+                            <div class="flex gap-2">
+                                <button type="button" class="btn-o" style="padding:8px 14px;font-size:.78rem;flex:1;" onclick="demoLogin('john','pass123')"><i class="fa-solid fa-user" style="margin-right:4px;"></i>Login as John</button>
+                                <button type="button" class="btn-o" style="padding:8px 14px;font-size:.78rem;flex:1;" onclick="demoLogin('sarah','pass456')"><i class="fa-solid fa-user" style="margin-right:4px;"></i>Login as Sarah</button>
+                            </div>
+                            <p style="font-size:.72rem;color:var(--muted);margin-top:8px;text-align:center;">Or type any username (4+ chars) + any password (4+ chars)</p>
+                        </div>
+                    </form>
+
+                    <!-- REGISTER FORM -->
+                    <form id="regForm" style="display:none;" onsubmit="handleRegister(event)" novalidate>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div><label class="fl">First Name</label><input type="text" class="fi" id="regFn" placeholder="John" autocomplete="given-name" oninput="clearErr('regFn','regFnErr')"><div class="fe" id="regFnErr"><i class="fa-solid fa-circle-exclamation"></i><span>Required</span></div></div>
+                            <div><label class="fl">Last Name</label><input type="text" class="fi" id="regLn" placeholder="Doe" autocomplete="family-name" oninput="clearErr('regLn','regLnErr')"><div class="fe" id="regLnErr"><i class="fa-solid fa-circle-exclamation"></i><span>Required</span></div></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fl">Username</label>
+                            <div style="position:relative;">
+                                <i class="fa-solid fa-at" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;"></i>
+                                <input type="text" class="fi" id="regUn" placeholder="Choose a username" style="padding-left:40px;" autocomplete="username" oninput="checkUsername(this.value)">
+                            </div>
+                            <div class="fe" id="regUnErr"><i class="fa-solid fa-circle-exclamation"></i><span>Username required (3+ chars, letters/numbers only)</span></div>
+                            <div class="fs" id="regUnOk"><i class="fa-solid fa-circle-check"></i><span>Username available</span></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fl">Email (optional)</label>
+                            <div style="position:relative;">
+                                <i class="fa-solid fa-envelope" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;"></i>
+                                <input type="email" class="fi" id="regEm" placeholder="you@example.com" style="padding-left:40px;" autocomplete="email" oninput="clearErr('regEm','regEmErr')">
+                            </div>
+                            <div class="fe" id="regEmErr"><i class="fa-solid fa-circle-exclamation"></i><span>Invalid email format</span></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fl">Phone (optional)</label>
+                            <div style="position:relative;">
+                                <i class="fa-solid fa-phone" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;"></i>
+                                <input type="tel" class="fi" id="regPh" placeholder="+1 (555) 000-0000" style="padding-left:40px;" autocomplete="tel">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fl">Password</label>
+                            <div class="pw-wrap">
+                                <i class="fa-solid fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;z-index:2;"></i>
+                                <input type="password" class="fi" id="regPw" placeholder="Min 6 characters" style="padding-left:40px;padding-right:42px;" autocomplete="new-password" oninput="checkStr(this.value)">
+                                <button type="button" class="pw-tog" onclick="togPw('regPw',this)" aria-label="Toggle password"><i class="fa-solid fa-eye"></i></button>
+                            </div>
+                            <div class="str-meter"><div class="str-fill" id="strFill"></div></div>
+                            <div class="str-txt" id="strTxt"></div>
+                            <div class="fe" id="regPwErr"><i class="fa-solid fa-circle-exclamation"></i><span>Password must be at least 6 characters</span></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fl">Confirm Password</label>
+                            <div class="pw-wrap">
+                                <i class="fa-solid fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;z-index:2;"></i>
+                                <input type="password" class="fi" id="regPw2" placeholder="Repeat password" style="padding-left:40px;padding-right:42px;" autocomplete="new-password" oninput="clearErr('regPw2','regPw2Err')">
+                                <button type="button" class="pw-tog" onclick="togPw('regPw2',this)" aria-label="Toggle password"><i class="fa-solid fa-eye"></i></button>
+                            </div>
+                            <div class="fe" id="regPw2Err"><i class="fa-solid fa-circle-exclamation"></i><span>Passwords do not match</span></div>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.85rem;color:var(--muted);margin-bottom:16px;"><input type="checkbox" id="agreeTerms" style="accent-color:var(--accent);cursor:pointer;"> I agree to the Terms of Service</label>
+                        <button type="submit" class="btn-p w-full" id="regBtn" style="padding:14px 28px;font-size:1rem;">Create Account</button>
+                    </form>
+
+                    <div class="or-div my-5">or continue with</div>
+                    <div class="flex gap-3">
+                        <button class="social-btn" onclick="socialLogin('Google')"><i class="fa-brands fa-google" style="font-size:1.1rem;color:#ea4335;"></i> Google</button>
+                        <button class="social-btn" onclick="socialLogin('Facebook')"><i class="fa-brands fa-facebook-f" style="font-size:1.1rem;color:#1877f2;"></i> Facebook</button>
+                        <button class="social-btn" onclick="socialLogin('Apple')"><i class="fa-brands fa-apple" style="font-size:1.1rem;"></i> Apple</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center px-4 py-6" style="color:var(--muted);font-size:.8rem;">2025 BusTickets. All rights reserved.</div>
+    </div>
+</div>
+
+<!-- ======================== MAIN APP ======================== -->
+<div id="mainApp" style="display:none;">
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50" id="mainNav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#" class="flex items-center gap-3" onclick="showSec('hero')">
+                    <div style="background:linear-gradient(135deg,var(--accent),#d4891f);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-bus" style="color:var(--bg);font-size:1rem;"></i></div>
+                    <span style="font-family:'Space Grotesk';font-weight:700;font-size:1.2rem;">Bus<span style="color:var(--accent)">Tickets</span></span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#" class="nav-link active" data-n="hero" onclick="showSec('hero')">Home</a>
+                    <a href="#" class="nav-link" data-n="search" onclick="showSec('search')">Book Tickets</a>
+                    <a href="#" class="nav-link" data-n="myBookings" onclick="showSec('myBookings')">My Bookings</a>
+                    <a href="#" class="nav-link" data-n="apiStatus" onclick="showSec('apiStatus')">API Status</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full" style="background:var(--bg2);border:1px solid var(--border);"><span class="sdot on"></span><span style="font-size:.75rem;color:var(--muted);font-family:'Space Grotesk';">API Online</span></div>
+                    <div style="position:relative;" id="profC">
+                        <button onclick="togProf()" style="display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:4px;" aria-label="User menu">
+                            <div class="user-av" id="uAv">U</div>
+                            <span style="font-size:.88rem;font-weight:600;" class="hidden sm:inline" id="uNav">User</span>
+                            <i class="fa-solid fa-chevron-down" style="font-size:.65rem;color:var(--muted);"></i>
+                        </button>
+                        <div class="prof-drop" id="profD">
+                            <div style="padding:12px;border-bottom:1px solid var(--border);margin-bottom:4px;"><div style="font-weight:700;font-size:.95rem;" id="dName">User</div><div style="font-size:.8rem;color:var(--muted);" id="dEmail">user</div></div>
+                            <button onclick="showSec('myBookings');closeProf();"><i class="fa-solid fa-ticket"></i> My Bookings</button>
+                            <button onclick="showSec('apiStatus');closeProf();"><i class="fa-solid fa-server"></i> API Logs</button>
+                            <div class="dvd"></div>
+                            <button class="lo" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+                        </div>
+                    </div>
+                    <button class="md:hidden" style="color:var(--fg);background:none;border:none;font-size:1.3rem;cursor:pointer;" onclick="togMob()" aria-label="Menu"><i class="fa-solid fa-bars" id="mobIcon"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mob-menu" id="mobMenu">
+        <button onclick="togMob()" style="position:absolute;top:20px;right:20px;background:none;border:none;color:var(--fg);font-size:1.5rem;cursor:pointer;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:32px;"><div class="user-av" style="width:48px;height:48px;font-size:1.1rem;" id="mAv">U</div><div><div style="font-weight:700;font-size:1.1rem;" id="mName">User</div><div style="font-size:.85rem;color:var(--muted);" id="mEmail">user</div></div></div>
+        <a href="#" onclick="showSec('hero');togMob();">Home</a>
+        <a href="#" onclick="showSec('search');togMob();">Book Tickets</a>
+        <a href="#" onclick="showSec('myBookings');togMob();">My Bookings</a>
+        <a href="#" onclick="showSec('apiStatus');togMob();">API Status</a>
+        <a href="#" onclick="doLogout();togMob();" style="color:var(--err);">Sign Out</a>
+    </div>
+
+    <!-- HERO -->
+    <section id="heroSec" class="hero-bg" style="min-height:100vh;padding-top:64px;">
+        <div class="grid-pat"></div><canvas id="particles-canvas"></canvas>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" style="padding-top:8vh;">
+            <div class="grid lg:grid-cols-2 gap-12 items-center" style="min-height:70vh;">
+                <div>
+                    <div class="badge badge-a mb-6" style="font-size:.75rem;padding:6px 14px;"><i class="fa-solid fa-bolt" style="margin-right:6px;"></i> Instant Booking with Real-time API</div>
+                    <h1 style="font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;line-height:1.1;margin-bottom:20px;">Travel Smarter<br><span style="background:linear-gradient(135deg,var(--accent),#f0c97a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Not Harder</span></h1>
+                    <p style="color:var(--muted);font-size:1.1rem;line-height:1.7;max-width:480px;margin-bottom:32px;">Search, compare, and book bus tickets across hundreds of routes. Connected to a live backend API with real-time seat availability.</p>
+                    <div class="flex flex-wrap gap-4 mb-12">
+                        <button class="btn-p" onclick="showSec('search')"><i class="fa-solid fa-magnifying-glass" style="margin-right:8px;"></i>Find Your Bus</button>
+                        <button class="btn-o" onclick="showSec('apiStatus')"><i class="fa-solid fa-server" style="margin-right:8px;"></i>View API Logs</button>
+                    </div>
+                    <div class="flex gap-8 flex-wrap">
+                        <div><div class="stat-n" data-target="1250">0</div><div style="color:var(--muted);font-size:.85rem;margin-top:4px;">Routes Available</div></div>
+                        <div><div class="stat-n" data-target="340">0</div><div style="color:var(--muted);font-size:.85rem;margin-top:4px;">Bus Operators</div></div>
+                        <div><div class="stat-n" data-target="89">0</div><div style="color:var(--muted);font-size:.85rem;margin-top:4px;">Cities Covered</div></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="s-card p-6 sm:p-8">
+                        <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:24px;"><i class="fa-solid fa-route" style="color:var(--accent);margin-right:8px;"></i>Quick Search</h3>
+                        <div class="flex items-end gap-3 mb-5">
+                            <div class="flex-1"><label class="fl">From</label><input type="text" class="fi" id="heroFrom" placeholder="Departure city" list="cityList" autocomplete="off"></div>
+                            <button class="swap-btn" onclick="swapC('heroFrom','heroTo')" aria-label="Swap" style="margin-bottom:2px;"><i class="fa-solid fa-arrow-right-arrow-left" style="font-size:.8rem;"></i></button>
+                            <div class="flex-1"><label class="fl">To</label><input type="text" class="fi" id="heroTo" placeholder="Arrival city" list="cityList" autocomplete="off"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div><label class="fl">Date</label><input type="date" class="fi" id="heroDate"></div>
+                            <div><label class="fl">Passengers</label><select class="fi" id="heroPax"><option value="1">1 Passenger</option><option value="2">2 Passengers</option><option value="3">3 Passengers</option><option value="4">4 Passengers</option><option value="5">5 Passengers</option><option value="6">6 Passengers</option></select></div>
+                        </div>
+                        <button class="btn-p w-full" onclick="searchFromHero()">Search Buses</button>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;font-weight:600;font-family:'Space Grotesk';">POPULAR ROUTES</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="badge badge-a" style="cursor:pointer;padding:6px 12px;" onclick="fillR('New York','Boston')">NYC → Boston</button>
+                            <button class="badge badge-a" style="cursor:pointer;padding:6px 12px;" onclick="fillR('Los Angeles','San Francisco')">LA → SF</button>
+                            <button class="badge badge-a" style="cursor:pointer;padding:6px 12px;" onclick="fillR('Chicago','Detroit')">Chicago → Detroit</button>
+                            <button class="badge badge-a" style="cursor:pointer;padding:6px 12px;" onclick="fillR('Miami','Orlando')">Miami → Orlando</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 relative z-10">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="feature-card text-center"><div class="feat-icon" style="background:rgba(232,155,45,.1);color:var(--accent);margin:0 auto 12px;"><i class="fa-solid fa-bolt"></i></div><h4 style="font-weight:700;font-size:.9rem;margin-bottom:4px;">Instant Confirmation</h4><p style="font-size:.8rem;color:var(--muted);">Real-time booking via API</p></div>
+                <div class="feature-card text-center"><div class="feat-icon" style="background:rgba(52,211,153,.1);color:var(--ok);margin:0 auto 12px;"><i class="fa-solid fa-shield-halved"></i></div><h4 style="font-weight:700;font-size:.9rem;margin-bottom:4px;">Secure Payments</h4><p style="font-size:.8rem;color:var(--muted);">Encrypted transactions</p></div>
+                <div class="feature-card text-center"><div class="feat-icon" style="background:rgba(96,165,250,.1);color:var(--info);margin:0 auto 12px;"><i class="fa-solid fa-rotate-left"></i></div><h4 style="font-weight:700;font-size:.9rem;margin-bottom:4px;">Easy Cancellation</h4><p style="font-size:.8rem;color:var(--muted);">Full refund within 24hrs</p></div>
+                <div class="feature-card text-center"><div class="feat-icon" style="background:rgba(248,113,113,.1);color:var(--err);margin:0 auto 12px;"><i class="fa-solid fa-headset"></i></div><h4 style="font-weight:700;font-size:.9rem;margin-bottom:4px;">24/7 Support</h4><p style="font-size:.8rem;color:var(--muted);">Always here to help</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="searchSec" style="display:none;padding-top:80px;min-height:100vh;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="s-card p-5 mb-8">
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="flex-1" style="min-width:160px;"><label class="fl">From</label><input type="text" class="fi" id="sFrom" placeholder="Departure" list="cityList" autocomplete="off"></div>
+                    <button class="swap-btn" onclick="swapC('sFrom','sTo')" aria-label="Swap"><i class="fa-solid fa-arrow-right-arrow-left" style="font-size:.8rem;"></i></button>
+                    <div class="flex-1" style="min-width:160px;"><label class="fl">To</label><input type="text" class="fi" id="sTo" placeholder="Arrival" list="cityList" autocomplete="off"></div>
+                    <div style="min-width:140px;"><label class="fl">Date</label><input type="date" class="fi" id="sDate"></div>
+                    <div style="min-width:130px;"><label class="fl">Passengers</label><select class="fi" id="sPax"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+                    <button class="btn-p" onclick="searchBuses()" style="white-space:nowrap;"><i class="fa-solid fa-magnifying-glass" style="margin-right:6px;"></i>Search</button>
+                </div>
+            </div>
+            <div id="resHead" style="display:none;" class="flex items-center justify-between mb-6 flex-wrap gap-3">
+                <div><h2 style="font-size:1.4rem;font-weight:700;" id="resTitle">Buses</h2><p style="color:var(--muted);font-size:.85rem;" id="resSub"></p></div>
+                <div class="flex gap-2">
+                    <button class="btn-o" style="padding:8px 16px;font-size:.8rem;" onclick="sortBus('price')"><i class="fa-solid fa-arrow-down-short-wide" style="margin-right:4px;"></i>Price</button>
+                    <button class="btn-o" style="padding:8px 16px;font-size:.8rem;" onclick="sortBus('dep')"><i class="fa-solid fa-clock" style="margin-right:4px;"></i>Departure</button>
+                    <button class="btn-o" style="padding:8px 16px;font-size:.8rem;" onclick="sortBus('dur')"><i class="fa-solid fa-gauge" style="margin-right:4px;"></i>Duration</button>
+                </div>
+            </div>
+            <div id="skel" style="display:none;"><div class="skeleton" style="height:120px;margin-bottom:16px;"></div><div class="skeleton" style="height:120px;margin-bottom:16px;"></div><div class="skeleton" style="height:120px;"></div></div>
+            <div id="busList" class="flex flex-col gap-4"></div>
+            <div id="noRes" style="display:none;" class="text-center py-20"><i class="fa-solid fa-bus" style="font-size:3rem;color:var(--border);margin-bottom:16px;"></i><h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No buses found</h3><p style="color:var(--muted);">Try different dates or routes</p></div>
+        </div>
+    </section>
+
+    <!-- SEATS -->
+    <section id="seatSec" style="display:none;padding-top:80px;min-height:100vh;">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <button class="btn-o mb-6" onclick="showSec('search')" style="padding:8px 16px;font-size:.85rem;"><i class="fa-solid fa-arrow-left" style="margin-right:6px;"></i>Back to Results</button>
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1">
+                    <div class="s-card p-5 mb-4" style="position:sticky;top:80px;">
+                        <h3 style="font-weight:700;font-size:1.1rem;margin-bottom:16px;" id="sBN">Bus</h3>
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="text-center"><div style="font-weight:700;font-size:1.1rem;" id="sDT">--:--</div><div style="font-size:.8rem;color:var(--muted);" id="sFC">From</div></div>
+                            <div class="flex-1 flex flex-col items-center"><div style="font-size:.75rem;color:var(--muted);" id="sDur">--h</div><div style="width:100%;height:2px;background:var(--border);margin:6px 0;position:relative;"><div style="position:absolute;left:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);"></div><div style="position:absolute;right:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);"></div></div><div style="font-size:.7rem;color:var(--muted);" id="sBT">AC</div></div>
+                            <div class="text-center"><div style="font-weight:700;font-size:1.1rem;" id="sAT">--:--</div><div style="font-size:.8rem;color:var(--muted);" id="sTC">To</div></div>
+                        </div>
+                        <div style="border-top:1px solid var(--border);padding-top:16px;">
+                            <div class="flex justify-between mb-2"><span style="color:var(--muted);font-size:.85rem;">Price/seat</span><span style="font-weight:700;color:var(--accent);" id="sPr">$0</span></div>
+                            <div class="flex justify-between mb-2"><span style="color:var(--muted);font-size:.85rem;">Selected</span><span style="font-weight:600;" id="sCnt">0 seats</span></div>
+                            <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;"><div class="flex justify-between"><span style="font-weight:700;">Total</span><span style="font-weight:700;color:var(--accent);font-size:1.2rem;" id="sTot">$0</span></div></div>
+                        </div>
+                        <button class="btn-p w-full mt-4" id="goBookBtn" onclick="goBook()" disabled>Proceed to Book</button>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                    <div class="s-card p-6">
+                        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+                            <h3 style="font-weight:700;font-size:1.1rem;">Select Your Seats</h3>
+                            <div class="flex gap-4" style="font-size:.78rem;">
+                                <div class="flex items-center gap-2"><div style="width:16px;height:16px;border-radius:4px;background:var(--bg2);border:1px solid var(--border);"></div><span style="color:var(--muted);">Available</span></div>
+                                <div class="flex items-center gap-2"><div style="width:16px;height:16px;border-radius:4px;background:rgba(232,155,45,.2);border:1px solid var(--accent);"></div><span style="color:var(--muted);">Selected</span></div>
+                                <div class="flex items-center gap-2"><div style="width:16px;height:16px;border-radius:4px;background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);"></div><span style="color:var(--muted);">Booked</span></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 mb-6" style="padding:12px 16px;background:var(--bg2);border-radius:10px;border:1px dashed var(--border);"><i class="fa-solid fa-dharmachakra" style="color:var(--muted);font-size:1.2rem;"></i><span style="color:var(--muted);font-size:.85rem;font-weight:600;">Driver's Cabin</span></div>
+                        <div id="seatGrid" class="flex flex-col gap-2 items-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKING -->
+    <section id="bookSec" style="display:none;padding-top:80px;min-height:100vh;">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <button class="btn-o mb-6" onclick="showSec('seat')" style="padding:8px 16px;font-size:.85rem;"><i class="fa-solid fa-arrow-left" style="margin-right:6px;"></i>Back to Seats</button>
+            <div class="s-card p-6 sm:p-8">
+                <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:24px;">Passenger Details</h2>
+                <div id="paxForms"></div>
+                <div style="border-top:1px solid var(--border);margin-top:24px;padding-top:24px;">
+                    <h3 style="font-weight:700;font-size:1rem;margin-bottom:16px;">Contact Information</h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div><label class="fl">Email</label><input type="email" class="fi" id="cEm" placeholder="your@email.com"></div>
+                        <div><label class="fl">Phone</label><input type="tel" class="fi" id="cPh" placeholder="+1 (555) 000-0000"></div>
+                    </div>
+                </div>
+                <div style="border-top:1px solid var(--border);margin-top:24px;padding-top:24px;">
+                    <h3 style="font-weight:700;font-size:1rem;margin-bottom:16px;">Payment Method</h3>
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        <label class="flex items-center gap-3 p-3 cursor-pointer" style="background:var(--bg2);border:1.5px solid var(--accent);border-radius:10px;" id="pCard"><input type="radio" name="pay" value="card" checked style="accent-color:var(--accent);"><i class="fa-solid fa-credit-card" style="color:var(--accent);"></i><span style="font-size:.9rem;font-weight:600;">Card</span></label>
+                        <label class="flex items-center gap-3 p-3 cursor-pointer" style="background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;" id="pUpi"><input type="radio" name="pay" value="upi" style="accent-color:var(--accent);"><i class="fa-solid fa-mobile-screen" style="color:var(--muted);"></i><span style="font-size:.9rem;font-weight:600;">Mobile Pay</span></label>
+                        <label class="flex items-center gap-3 p-3 cursor-pointer" style="background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;" id="pCash"><input type="radio" name="pay" value="cash" style="accent-color:var(--accent);"><i class="fa-solid fa-money-bill" style="color:var(--muted);"></i><span style="font-size:.9rem;font-weight:600;">Pay at Counter</span></label>
+                    </div>
+                </div>
+                <div style="border-top:1px solid var(--border);margin-top:24px;padding-top:24px;">
+                    <div class="flex justify-between mb-2"><span style="color:var(--muted);">Base fare (<span id="smN">0</span> seats)</span><span id="smB">$0</span></div>
+                    <div class="flex justify-between mb-2"><span style="color:var(--muted);">Service fee</span><span id="smF">$0</span></div>
+                    <div class="flex justify-between mb-2"><span style="color:var(--muted);">Tax (5%)</span><span id="smT">$0</span></div>
+                    <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;" class="flex justify-between"><span style="font-weight:700;font-size:1.1rem;">Total</span><span style="font-weight:700;color:var(--accent);font-size:1.3rem;" id="smTot">$0</span></div>
+                </div>
+                <button class="btn-p w-full mt-6" onclick="confirmBook()" id="confBtn" style="padding:14px 28px;font-size:1rem;"><i class="fa-solid fa-lock" style="margin-right:8px;"></i>Confirm Booking</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TICKET -->
+    <section id="tickSec" style="display:none;padding-top:80px;min-height:100vh;">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center mb-8"><div style="width:64px;height:64px;border-radius:50%;background:rgba(52,211,153,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><i class="fa-solid fa-check" style="font-size:1.5rem;color:var(--ok);"></i></div><h2 style="font-size:1.6rem;font-weight:700;margin-bottom:8px;">Booking Confirmed</h2><p style="color:var(--muted);">Your ticket has been booked successfully</p></div>
+            <div class="ticket">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><div style="background:linear-gradient(135deg,var(--accent),#d4891f);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-bus" style="color:var(--bg);font-size:.9rem;"></i></div><div><div style="font-weight:700;" id="tBN">Bus</div><div style="font-size:.8rem;color:var(--muted);" id="tBT">Type</div></div></div><div class="badge badge-ok">CONFIRMED</div></div>
+                    <div class="flex items-center gap-6">
+                        <div class="text-center"><div style="font-size:1.5rem;font-weight:700;" id="tDep">--:--</div><div style="font-size:.85rem;color:var(--muted);" id="tFr">City</div><div style="font-size:.75rem;color:var(--muted);" id="tDa">Date</div></div>
+                        <div class="flex-1 flex flex-col items-center"><div style="font-size:.8rem;color:var(--muted);" id="tDu">--h</div><div style="width:100%;height:2px;background:var(--border);margin:6px 0;position:relative;"><div style="position:absolute;left:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);"></div><div style="position:absolute;right:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);"></div></div></div>
+                        <div class="text-center"><div style="font-size:1.5rem;font-weight:700;" id="tAr">--:--</div><div style="font-size:.85rem;color:var(--muted);" id="tTo">City</div></div>
+                    </div>
+                </div>
+                <div class="ticket-div"></div>
+                <div class="p-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:2px;">Booking ID</div><div style="font-weight:700;font-family:'Space Grotesk';" id="tId">BT-</div></div>
+                        <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:2px;">Seat(s)</div><div style="font-weight:700;font-family:'Space Grotesk';" id="tSe">--</div></div>
+                        <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:2px;">Passenger(s)</div><div style="font-weight:600;" id="tPa">--</div></div>
+                        <div><div style="font-size:.75rem;color:var(--muted);margin-bottom:2px;">Total Paid</div><div style="font-weight:700;color:var(--accent);font-size:1.1rem;" id="tTo2">$0</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6 justify-center flex-wrap">
+                <button class="btn-p" onclick="showSec('myBookings')"><i class="fa-solid fa-list" style="margin-right:8px;"></i>View All Bookings</button>
+                <button class="btn-o" onclick="showSec('hero')"><i class="fa-solid fa-house" style="margin-right:8px;"></i>Back Home</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MY BOOKINGS -->
+    <section id="myBookSec" style="display:none;padding-top:80px;min-height:100vh;">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:24px;">My Bookings</h2>
+            <div id="bkList"></div>
+            <div id="noBk" style="display:none;" class="text-center py-20"><i class="fa-solid fa-ticket" style="font-size:3rem;color:var(--border);margin-bottom:16px;"></i><h3 style="font-size:1.2rem;font-weight:700;margin-bottom:8px;">No bookings yet</h3><p style="color:var(--muted);margin-bottom:24px;">Start by searching for buses</p><button class="btn-p" onclick="showSec('search')">Book Your First Trip</button></div>
+        </div>
+    </section>
+
+    <!-- API STATUS -->
+    <section id="apiSec" style="display:none;padding-top:80px;min-height:100vh;">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+                <div><h2 style="font-size:1.5rem;font-weight:700;">API Connection Logs</h2><p style="color:var(--muted);font-size:.85rem;">Real-time frontend-to-backend request log</p></div>
+                <div class="flex items-center gap-2"><span class="sdot on"></span><span style="font-size:.85rem;color:var(--ok);font-weight:600;">Connected</span></div>
+            </div>
+            <div class="s-card p-5 mb-6">
+                <h3 style="font-weight:700;font-size:1rem;margin-bottom:16px;"><i class="fa-solid fa-gear" style="color:var(--accent);margin-right:8px;"></i>Backend Configuration</h3>
+                <div class="grid sm:grid-cols-2 gap-4" style="font-size:.9rem;">
+                    <div><span style="color:var(--muted);">API Base URL:</span><code style="background:var(--bg2);padding:2px 8px;border-radius:4px;margin-left:4px;color:var(--accent);font-size:.85rem;" id="apiUrlDisp">mock://</code></div>
+                    <div><span style="color:var(--muted);">Mode:</span><span class="badge badge-a" style="margin-left:4px;" id="apiModeDisp">Mock</span></div>
+                    <div><span style="color:var(--muted);">Total Requests:</span><span style="font-weight:700;" id="totReq">0</span></div>
+                    <div><span style="color:var(--muted);">Avg Response:</span><span style="font-weight:700;color:var(--ok);" id="avgRes">0ms</span></div>
+                </div>
+                <div style="margin-top:16px;padding:12px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);">
+                    <p style="font-size:.8rem;color:var(--muted);line-height:1.6;"><i class="fa-solid fa-circle-info" style="color:var(--info);margin-right:4px;"></i>Change <code style="color:var(--accent);">API_BASE</code> to your server URL. Auth: <code style="color:var(--accent);">POST /auth/login</code>, <code style="color:var(--accent);">POST /auth/register</code>.</p>
+                </div>
+            </div>
+            <div class="s-card p-5 mb-6">
+                <h3 style="font-weight:700;font-size:1rem;margin-bottom:16px;"><i class="fa-solid fa-plug" style="color:var(--accent);margin-right:8px;"></i>API Endpoints</h3>
+                <div class="flex flex-col gap-3" style="font-size:.85rem;">
+                    <div class="flex items-center gap-3 p-3 rounded-lg" style="background:var(--bg2);"><span class="badge badge-a" style="min-width:50px;justify-content:center;">POST</span><code>/auth/login</code><span style="color:var(--muted);margin-left:auto;">Login</span></div>
+                    <div class="flex items-center gap-3 p-3 rounded-lg" style="background:var(--bg2);"><span class="badge badge-a" style="min-width:50px;justify-content:center;">POST</span><code>/auth/register</code><span style="color:var(--muted);margin-left:auto;">Register</span></div>
+                    <div class="flex items-center gap-3 p-3 rounded-lg" style="background:var(--bg2);"><span class="badge badge-ok" style="min-width:50px;justify-content:center;">GET</span><code>/buses?from=&to=&date=</code><span style="color:var(--muted);margin-left:auto;">Search</span></div>
+                    <div class="flex items-center gap-3 p-3 rounded-lg" style="background:var(--bg2);"><span class="badge badge-ok" style="min-width:50px;justify-content:center;">GET</span><code>/buses/:id/seats</code><span style="color:var(--muted);margin-left:auto;">Seats</span></div>
+                    <div class="flex items-center gap-3 p-3 rounded-lg" style="background:var(--bg2);"><span class="badge badge-a" style="min-width:50px;justify-content:center;">POST</span><code>/bookings</code><span style="color:var(--muted);margin-left:auto;">Book</span></div>
+                    <div class="flex items-center gap-3 p-3 rounded-lg" style="background:var(--bg2);"><span class="badge badge-ok" style="min-width:50px;justify-content:center;">GET</span><code>/bookings</code><span style="color:var(--muted);margin-left:auto;">List</span></div>
+                    <div class="flex items-center gap-3 p-3 rounded-lg" style="background:var(--bg2);"><span class="badge badge-err" style="min-width:50px;justify-content:center;">DEL</span><code>/bookings/:id</code><span style="color:var(--muted);margin-left:auto;">Cancel</span></div>
+                </div>
+            </div>
+            <div class="s-card p-5">
+                <div class="flex items-center justify-between mb-4"><h3 style="font-weight:700;font-size:1rem;"><i class="fa-solid fa-list-timeline" style="color:var(--accent);margin-right:8px;"></i>Request Log</h3><button class="btn-o" style="padding:6px 12px;font-size:.75rem;" onclick="clearLogs()">Clear</button></div>
+                <div id="apiLogs" style="max-height:400px;overflow-y:auto;font-family:'Space Grotesk',monospace;font-size:.82rem;"><div class="text-center py-8" style="color:var(--muted);"><i class="fa-solid fa-satellite-dish" style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>Make requests to see logs</div></div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="background:var(--bg2);border-top:1px solid var(--border);padding:40px 0 24px;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div><div class="flex items-center gap-3 mb-4"><div style="background:linear-gradient(135deg,var(--accent),#d4891f);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-bus" style="color:var(--bg);font-size:.85rem;"></i></div><span style="font-family:'Space Grotesk';font-weight:700;font-size:1.05rem;">Bus<span style="color:var(--accent)">Tickets</span></span></div><p style="color:var(--muted);font-size:.85rem;line-height:1.6;">Smart bus booking with real-time API.</p></div>
+                <div><h4 style="font-weight:700;font-size:.9rem;margin-bottom:12px;">Company</h4><div class="flex flex-col gap-2"><a href="#" style="color:var(--muted);font-size:.85rem;text-decoration:none;">About Us</a><a href="#" style="color:var(--muted);font-size:.85rem;text-decoration:none;">Careers</a></div></div>
+                <div><h4 style="font-weight:700;font-size:.9rem;margin-bottom:12px;">Support</h4><div class="flex flex-col gap-2"><a href="#" style="color:var(--muted);font-size:.85rem;text-decoration:none;">Help Center</a><a href="#" style="color:var(--muted);font-size:.85rem;text-decoration:none;">Safety</a></div></div>
+                <div><h4 style="font-weight:700;font-size:.9rem;margin-bottom:12px;">Developer</h4><div class="flex flex-col gap-2"><a href="#" onclick="showSec('apiStatus');return false;" style="color:var(--muted);font-size:.85rem;text-decoration:none;">API Docs</a><a href="#" style="color:var(--muted);font-size:.85rem;text-decoration:none;">GitHub</a></div></div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:20px;" class="flex flex-wrap items-center justify-between gap-4"><p style="color:var(--muted);font-size:.8rem;">2025 BusTickets.</p><div class="flex gap-4"><a href="#" style="color:var(--muted);font-size:1rem;"><i class="fa-brands fa-x-twitter"></i></a><a href="#" style="color:var(--muted);font-size:1rem;"><i class="fa-brands fa-instagram"></i></a></div></div>
+        </div>
+    </footer>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal-o" id="canModal">
+    <div class="modal-c">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:12px;">Cancel Booking</h3>
+        <p style="color:var(--muted);margin-bottom:24px;">Sends a <code style="color:var(--err);">DELETE</code> request to backend. Are you sure?</p>
+        <div class="flex gap-3 justify-end">
+            <button class="btn-o" onclick="closeCan()">Keep</button>
+            <button class="btn-p" onclick="execCan()" style="background:linear-gradient(135deg,var(--err),#dc2626);padding:8px 20px;" id="canBtn">Yes, Cancel</button>
+        </div>
+    </div>
+</div>
+
+<datalist id="cityList"><option value="New York"><option value="Boston"><option value="Los Angeles"><option value="San Francisco"><option value="Chicago"><option value="Detroit"><option value="Miami"><option value="Orlando"><option value="Washington"><option value="Philadelphia"><option value="Atlanta"><option value="Dallas"><option value="Houston"><option value="Seattle"><option value="Denver"></datalist>
+
+<script>
+// ===== CONFIG: Change to your real server URL =====
+const API_BASE='mock';
+const USE_MOCK=API_BASE==='mock';
+
+// ===== LOGS =====
+const apiLogs=[];
+let totReq=0,totRes=0;
+
+// ===== MOCK DB =====
+const DB={
+    users:[
+        {id:'USR-001',username:'john',firstName:'John',lastName:'Smith',email:'john@demo.com',phone:'+1 555-0101',password:'pass123'},
+        {id:'USR-002',username:'sarah',firstName:'Sarah',lastName:'Johnson',email:'sarah@demo.com',phone:'+1 555-0202',password:'pass456'},
+    ],
+    bookings:[],
+    buses:[
+        {id:'BUS001',name:'Express Liner',operator:'ExpressLine Corp',type:'AC Sleeper',from:'New York',to:'Boston',departTime:'06:00',arriveTime:'10:30',duration:'4h 30m',price:45,rating:4.5,amenities:['WiFi','Charging','Blanket','Water']},
+        {id:'BUS002',name:'City Cruiser',operator:'CityTransit',type:'AC Seater',from:'New York',to:'Boston',departTime:'08:30',arriveTime:'12:00',duration:'3h 30m',price:35,rating:4.2,amenities:['WiFi','Charging']},
+        {id:'BUS003',name:'Night Rider',operator:'NightBus Inc',type:'AC Sleeper',from:'New York',to:'Boston',departTime:'22:00',arriveTime:'02:30',duration:'4h 30m',price:38,rating:4.0,amenities:['WiFi','Blanket','Snacks']},
+        {id:'BUS004',name:'Pacific Express',operator:'WestCoast Lines',type:'AC Sleeper',from:'Los Angeles',to:'San Francisco',departTime:'07:00',arriveTime:'13:00',duration:'6h 00m',price:55,rating:4.7,amenities:['WiFi','Charging','Blanket','Water','Snacks']},
+        {id:'BUS005',name:'Coastal Runner',operator:'Pacific Transit',type:'AC Seater',from:'Los Angeles',to:'San Francisco',departTime:'10:00',arriveTime:'15:30',duration:'5h 30m',price:42,rating:4.3,amenities:['WiFi','Charging']},
+        {id:'BUS006',name:'Sunset Voyager',operator:'GoldenState Bus',type:'AC Sleeper',from:'Los Angeles',to:'San Francisco',departTime:'16:00',arriveTime:'22:00',duration:'6h 00m',price:50,rating:4.6,amenities:['WiFi','Charging','Blanket','Water']},
+        {id:'BUS007',name:'Midwest Link',operator:'GreatLakes Transit',type:'AC Seater',from:'Chicago',to:'Detroit',departTime:'09:00',arriveTime:'13:00',duration:'4h 00m',price:32,rating:4.1,amenities:['WiFi','Charging']},
+        {id:'BUS008',name:'Motor City Express',operator:'Detroit Lines',type:'AC Sleeper',from:'Chicago',to:'Detroit',departTime:'14:00',arriveTime:'17:30',duration:'3h 30m',price:28,rating:3.9,amenities:['WiFi']},
+        {id:'BUS009',name:'Sunshine Shuttle',operator:'Florida Transit',type:'AC Seater',from:'Miami',to:'Orlando',departTime:'08:00',arriveTime:'11:00',duration:'3h 00m',price:30,rating:4.4,amenities:['WiFi','Charging','Water']},
+        {id:'BUS010',name:'Orange County Express',operator:'Florida Lines',type:'AC Sleeper',from:'Miami',to:'Orlando',departTime:'12:00',arriveTime:'15:30',duration:'3h 30m',price:38,rating:4.5,amenities:['WiFi','Charging','Blanket']},
+        {id:'BUS011',name:'Capital Connector',operator:'EastCoast Transit',type:'AC Seater',from:'New York',to:'Washington',departTime:'06:30',arriveTime:'11:30',duration:'5h 00m',price:40,rating:4.3,amenities:['WiFi','Charging','Water']},
+        {id:'BUS012',name:'Philly Express',operator:'Keystone Lines',type:'AC Seater',from:'New York',to:'Philadelphia',departTime:'07:00',arriveTime:'09:30',duration:'2h 30m',price:22,rating:4.0,amenities:['WiFi']},
+    ],
+    getSeats(bid){
+        const s=bid.split('').reduce((a,c)=>a+c.charCodeAt(0),0),seats=[];
+        for(let r=1;r<=10;r++)for(let c=1;c<=4;c++){const l=`${r}${String.fromCharCode(64+c)}`;seats.push({label:l,row:r,col:c,status:((s*r+c*7)%5)===0?'booked':'available'});}
+        return seats;
+    }
+};
+
+// ===== STATE =====
+let curUser=null,curSec='hero',sResults=[],selBus=null,selSeats=[],cancelId=null;
+
+// ===== API CLIENT =====
+async function api(method,ep,body=null){
+    const t0=performance.now();
+    const log={method,ep,url:USE_MOCK?`mock://${ep}`:`${API_BASE}${ep}`,ts:new Date(),status:null,dur:null,body:body?JSON.stringify(body).substring(0,120):null};
+    try{
+        let res;
+        if(USE_MOCK){await new Promise(r=>setTimeout(r,200+Math.random()*400));res=mockReq(method,ep,body);}
+        else{const o={method,headers:{'Content-Type':'application/json'}};if(curUser&&curUser.token)o.headers.Authorization=`Bearer ${curUser.token}`;if(body)o.body=JSON.stringify(body);const r=await fetch(`${API_BASE}${ep}`,o);res={status:r.status,data:await r.json()};}
+        const dur=Math.round(performance.now()-t0);log.status=res.status;log.dur=dur;totReq++;totRes+=dur;addLog(log);updStats();
+        if(res.status>=400)throw new Error(res.data?.error||`Error ${res.status}`);
+        return res.data;
+    }catch(e){
+        const dur=Math.round(performance.now()-t0);log.status='ERR';log.dur=dur;log.error=e.message;totReq++;totRes+=dur;addLog(log);updStats();throw e;
+    }
+}
+
+function mockReq(m,ep,b){
+    // LOGIN — accepts username OR email, password 4+ chars
+    if(m==='POST'&&ep==='/auth/login'){
+        if(!b.username||!b.password)return{status:400,data:{error:'Username and password are required'}};
+        if(b.password.length<4)return{status:401,data:{error:'Invalid password'}};
+        const q=b.username.toLowerCase();
+        let u=DB.users.find(x=>x.username.toLowerCase()===q||x.email.toLowerCase()===q);
+        if(!u){
+            // Auto-create for demo
+            u={id:'USR-'+Math.random().toString(36).substring(2,8).toUpperCase(),username:b.username,firstName:b.username.charAt(0).toUpperCase()+b.username.slice(1),lastName:'',email:'',phone:'',password:b.password};
+            DB.users.push(u);
+        }else if(u.password!==b.password){
+            return{status:401,data:{error:'Wrong password for this user'}};
+        }
+        const tok='tok_'+Math.random().toString(36).substring(2,18);
+        return{status:200,data:{user:{id:u.id,username:u.username,firstName:u.firstName,lastName:u.lastName,email:u.email,phone:u.phone},token:tok}};
+    }
+    // REGISTER
+    if(m==='POST'&&ep==='/auth/register'){
+        if(!b.firstName||!b.username||!b.password)return{status:400,data:{error:'First name, username, and password are required'}};
+        if(b.username.length<3||!/^[a-zA-Z0-9_]+$/.test(b.username))return{status:400,data:{error:'Username must be 3+ characters (letters, numbers, underscore)'}};
+        if(b.password.length<6)return{status:400,data:{error:'Password must be at least 6 characters'}};
+        if(b.password!==b.confirmPassword)return{status:400,data:{error:'Passwords do not match'}};
+        if(DB.users.find(x=>x.username.toLowerCase()===b.username.toLowerCase()))return{status:409,data:{error:'Username already taken'}};
+        if(b.email&&DB.users.find(x=>x.email&&x.email.toLowerCase()===b.email.toLowerCase()))return{status:409,data:{error:'Email already registered'}};
+        const u={id:'USR-'+Math.random().toString(36).substring(2,8).toUpperCase(),username:b.username,firstName:b.firstName,lastName:b.lastName||'',email:b.email||'',phone:b.phone||'',password:b.password};
+        DB.users.push(u);
+        const tok='tok_'+Math.random().toString(36).substring(2,18);
+        return{status:201,data:{user:{id:u.id,username:u.username,firstName:u.firstName,lastName:u.lastName,email:u.email,phone:u.phone},token:tok}};
+    }
+    // LOGOUT
+    if(m==='POST'&&ep==='/auth/logout')return{status:200,data:{message:'Logged out'}};
+    // GET BUSES
+    if(m==='GET'&&ep.startsWith('/buses')&&!ep.includes('/seats')){
+        const p=new URLSearchParams(ep.split('?')[1]||'');const f=p.get('from'),t=p.get('to');
+        if(!f||!t)return{status:400,data:{error:'Missing from/to'}};
+        return{status:200,data:DB.buses.filter(b=>b.from.toLowerCase()===f.toLowerCase()&&b.to.toLowerCase()===t.toLowerCase())};
+    }
+    // GET SEATS
+    if(m==='GET'&&ep.match(/\/buses\/\w+\/seats/)){
+        const bid=ep.split('/')[2],bus=DB.buses.find(b=>b.id===bid);
+        if(!bus)return{status:404,data:{error:'Bus not found'}};
+        return{status:200,data:{busId:bid,busName:bus.name,seats:DB.getSeats(bid)}};
+    }
+    // POST BOOKING
+    if(m==='POST'&&ep==='/bookings'){
+        const bk={id:'BT-'+Math.random().toString(36).substring(2,8).toUpperCase(),...b,status:'confirmed',userId:curUser?.id,bookedAt:new Date().toISOString()};
+        DB.bookings.unshift(bk);return{status:201,data:bk};
+    }
+    // GET BOOKINGS
+    if(m==='GET'&&ep==='/bookings')return{status:200,data:curUser?DB.bookings.filter(b=>b.userId===curUser.id):DB.bookings};
+    // DELETE BOOKING
+    if(m==='DELETE'&&ep.match(/\/bookings\/\w+/)){
+        const bid=ep.split('/')[2],i=DB.bookings.findIndex(b=>b.id===bid);
+        if(i===-1)return{status:404,data:{error:'Not found'}};
+        DB.bookings[i].status='cancelled';return{status:200,data:{message:'Cancelled',booking:DB.bookings[i]}};
+    }
+    return{status:404,data:{error:'Not found'}};
+}
+
+// ===== LOG UI =====
+function addLog(l){apiLogs.unshift(l);if(apiLogs.length>50)apiLogs.pop();renderLogs();}
+function renderLogs(){
+    const c=document.getElementById('apiLogs');if(!c||!apiLogs.length)return;
+    const mc={GET:'var(--ok)',POST:'var(--accent)',DELETE:'var(--err)'};
+    c.innerHTML=apiLogs.map(l=>{
+        const sc=l.status==='ERR'?'var(--err)':(l.status>=200&&l.status<300)?'var(--ok)':'var(--err)';
+        return`<div style="padding:8px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;font-size:.8rem;">
+            <span style="color:var(--muted);min-width:70px;">${l.ts.toLocaleTimeString()}</span>
+            <span style="color:${mc[l.method]||'var(--fg)'};font-weight:700;min-width:45px;">${l.method}</span>
+            <span style="color:var(--fg);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${l.ep}</span>
+            ${l.body?`<span style="color:var(--muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${l.body}</span>`:''}
+            <span style="color:${sc};font-weight:700;min-width:40px;text-align:right;">${l.status}</span>
+            <span style="color:var(--muted);min-width:50px;text-align:right;">${l.dur}ms</span>
+        </div>`;}).join('');
+}
+function updStats(){const t=document.getElementById('totReq'),a=document.getElementById('avgRes');if(t)t.textContent=totReq;if(a)a.textContent=totReq?Math.round(totRes/totReq)+'ms':'0ms';}
+function clearLogs(){apiLogs.length=0;totReq=0;totRes=0;updStats();document.getElementById('apiLogs').innerHTML='<div class="text-center py-8" style="color:var(--muted);">Cleared</div>';toast('Logs cleared','inf');}
+
+// ===== TOAST =====
+function toast(msg,type='inf'){
+    const c=document.getElementById('toastC'),t=document.createElement('div');
+    t.className=`toast ${type==='ok'?'ok':type==='err'?'err':'inf'}`;
+    const ic={ok:'fa-check-circle',err:'fa-exclamation-circle',inf:'fa-info-circle'};
+    t.innerHTML=`<i class="fa-solid ${ic[type]||ic.inf}"></i><span>${msg}</span>`;
+    c.appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300);},3500);
+}
+
+// ===== AUTH HELPERS =====
+function switchTab(tab){
+    document.getElementById('loginTab').classList.toggle('on',tab==='login');
+    document.getElementById('regTab').classList.toggle('on',tab==='register');
+    document.getElementById('loginForm').style.display=tab==='login'?'block':'none';
+    document.getElementById('regForm').style.display=tab==='register'?'block':'none';
+    clearAllErr();
+}
+function clearAllErr(){document.querySelectorAll('.fe').forEach(e=>e.classList.remove('show'));document.querySelectorAll('.fs').forEach(e=>e.classList.remove('show'));document.querySelectorAll('.fi').forEach(e=>{e.classList.remove('err');e.classList.remove('ok');});}
+function showErr(iid,eid){document.getElementById(iid).classList.add('err');document.getElementById(eid).classList.add('show');}
+function clearErr(iid,eid){document.getElementById(iid).classList.remove('err');document.getElementById(eid).classList.remove('show');}
+function showOk(iid,eid){document.getElementById(iid).classList.add('ok');document.getElementById(eid).classList.add('show');}
+function togPw(id,btn){const i=document.getElementById(id),ic=btn.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fa-solid fa-eye-slash';}else{i.type='password';ic.className='fa-solid fa-eye';}}
+function checkStr(pw){
+    const f=document.getElementById('strFill'),t=document.getElementById('strTxt');
+    if(!pw){f.style.width='0%';t.textContent='';return;}
+    let s=0;if(pw.length>=6)s++;if(pw.length>=10)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;
+    const l=[{w:'20%',c:'var(--err)',l:'Very Weak'},{w:'40%',c:'#f59e0b',l:'Weak'},{w:'60%',c:'#eab308',l:'Fair'},{w:'80%',c:'var(--ok)',l:'Strong'},{w:'100%',c:'#10b981',l:'Very Strong'}];
+    const lv=l[Math.min(s,l.length-1)];f.style.width=lv.w;f.style.background=lv.c;t.style.color=lv.c;t.textContent=lv.l;
+}
+function checkUsername(val){
+    clearErr('regUn','regUnErr');document.getElementById('regUnOk').classList.remove('show');document.getElementById('regUn').classList.remove('ok');
+    if(!val)return;
+    if(val.length>=3&&/^[a-zA-Z0-9_]+$/.test(val)){
+        if(!DB.users.find(u=>u.username.toLowerCase()===val.toLowerCase())){
+            showOk('regUn','regUnOk');
+        }else{showErr('regUn','regUnErr');document.getElementById('regUnErr').querySelector('span').textContent='Username already taken';}
+    }else if(val.length>0){showErr('regUn','regUnErr');}
+}
+
+// ===== LOGIN =====
+async function handleLogin(e){
+    e.preventDefault();clearAllErr();
+    const username=document.getElementById('loginUser').value.trim();
+    const password=document.getElementById('loginPw').value;
+    let ok=true;
+    if(!username){showErr('loginUser','loginUserErr');ok=false;}
+    if(!password||password.length<4){showErr('loginPw','loginPwErr');ok=false;}
+    if(!ok)return;
+
+    const btn=document.getElementById('loginBtn');btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:20px;height:20px;border-width:2px;margin:0 auto;"></div>';
+    try{
+        const data=await api('POST','/auth/login',{username,password});
+        curUser=data.user;curUser.token=data.token;
+        localStorage.setItem('bt_user',JSON.stringify(curUser));
+        toast(`Welcome back, ${curUser.firstName}!`,'ok');
+        enterApp();
+    }catch(err){
+        toast(err.message,'err');
+        if(err.message.includes('password'))showErr('loginPw','loginPwErr');
+        else if(err.message.includes('required'))showErr('loginUser','loginUserErr');
+    }finally{btn.disabled=false;btn.textContent='Sign In';}
+}
+
+// Quick demo login — fills fields and submits
+function demoLogin(user,pw){
+    document.getElementById('loginUser').value=user;
+    document.getElementById('loginPw').value=pw;
+    clearAllErr();
+    handleLogin(new Event('submit'));
+}
+
+// ===== REGISTER =====
+async function handleRegister(e){
+    e.preventDefault();clearAllErr();
+    const fn=document.getElementById('regFn').value.trim();
+    const ln=document.getElementById('regLn').value.trim();
+    const un=document.getElementById('regUn').value.trim();
+    const em=document.getElementById('regEm').value.trim();
+    const ph=document.getElementById('regPh').value.trim();
+    const pw=document.getElementById('regPw').value;
+    const pw2=document.getElementById('regPw2').value;
+    const agree=document.getElementById('agreeTerms').checked;
+    let ok=true;
+    if(!fn){showErr('regFn','regFnErr');ok=false;}
+    if(!ln){showErr('regLn','regLnErr');ok=false;}
+    if(!un||un.length<3||!/^[a-zA-Z0-9_]+$/.test(un)){showErr('regUn','regUnErr');ok=false;}
+    if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){showErr('regEm','regEmErr');ok=false;}
+    if(!pw||pw.length<6){showErr('regPw','regPwErr');ok=false;}
+    if(pw!==pw2){showErr('regPw2','regPw2Err');ok=false;}
+    if(!agree){toast('Please agree to Terms of Service','err');ok=false;}
+    if(!ok)return;
+
+    const btn=document.getElementById('regBtn');btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:20px;height:20px;border-width:2px;margin:0 auto;"></div>';
+    try{
+        const data=await api('POST','/auth/register',{firstName:fn,lastName:ln,username:un,email:em||undefined,phone:ph||undefined,password:pw,confirmPassword:pw2});
+        curUser=data.user;curUser.token=data.token;
+        localStorage.setItem('bt_user',JSON.stringify(curUser));
+        toast(`Account created! Welcome, ${curUser.firstName}!`,'ok');
+        enterApp();
+    }catch(err){
+        toast(err.message,'err');
+        if(err.message.includes('Username'))showErr('regUn','regUnErr');
+        if(err.message.includes('Email'))showErr('regEm','regEmErr');
+        if(err.message.includes('assword'))showErr('regPw','regPwErr');
+    }finally{btn.disabled=false;btn.textContent='Create Account';}
+}
+
+function socialLogin(p){curUser={id:'USR-SOC',username:p.toLowerCase()+'user',firstName:p+'User',lastName:'',email:'',phone:'',token:'tok_social_'+Date.now()};localStorage.setItem('bt_user',JSON.stringify(curUser));toast(`Signed in with ${p}`,'ok');enterApp();}
+
+// ===== SESSION =====
+function enterApp(){
+    document.getElementById('authPage').style.display='none';
+    document.getElementById('mainApp').style.display='block';
+    updUserUI();showSec('hero');initHeroP();animCnt();
+}
+function updUserUI(){
+    if(!curUser)return;
+    const name=`${curUser.firstName} ${curUser.lastName||''}`.trim();
+    const init=(curUser.firstName[0]||'U')+(curUser.lastName?curUser.lastName[0].toUpperCase():'');
+    const disp=curUser.username||(curUser.email||'User');
+    document.getElementById('uAv').textContent=init;
+    document.getElementById('uNav').textContent=name||disp;
+    document.getElementById('dName').textContent=name||disp;
+    document.getElementById('dEmail').textContent=curUser.email||`@${curUser.username}`;
+    document.getElementById('mAv').textContent=init;
+    document.getElementById('mName').textContent=name||disp;
+    document.getElementById('mEmail').textContent=curUser.email||`@${curUser.username}`;
+    if(curUser.email)document.getElementById('cEm').value=curUser.email;
+    if(curUser.phone)document.getElementById('cPh').value=curUser.phone;
+}
+function checkSess(){const s=localStorage.getItem('bt_user');if(s){try{curUser=JSON.parse(s);enterApp();}catch(e){localStorage.removeItem('bt_user');}}}
+
+async function doLogout(){
+    try{await api('POST','/auth/logout');}catch(e){}
+    curUser=null;localStorage.removeItem('bt_user');closeProf();
+    toast('Signed out','inf');
+    document.getElementById('loginUser').value='';document.getElementById('loginPw').value='';clearAllErr();switchTab('login');
+    document.getElementById('authPage').style.display='block';document.getElementById('mainApp').style.display='none';
+}
+
+// ===== PROFILE DROPDOWN =====
+function togProf(){document.getElementById('profD').classList.toggle('on');}
+function closeProf(){document.getElementById('profD').classList.remove('on');}
+document.addEventListener('click',e=>{const c=document.getElementById('profC');if(c&&!c.contains(e.target))closeProf();});
+
+// ===== NAVIGATION =====
+function showSec(s){
+    const map={hero:'heroSec',search:'searchSec',seat:'seatSec',booking:'bookSec',ticket:'tickSec',myBookings:'myBookSec',apiStatus:'apiSec'};
+    Object.values(map).forEach(id=>{document.getElementById(id).style.display='none';});
+    if(map[s])document.getElementById(map[s]).style.display='block';
+    curSec=s;window.scrollTo({top:0,behavior:'smooth'});
+    document.querySelectorAll('.nav-link[data-n]').forEach(l=>l.classList.toggle('active',l.dataset.n===s));
+    if(s==='myBookings')loadBk();
+    if(s==='apiStatus'){document.getElementById('apiUrlDisp').textContent=USE_MOCK?'mock:// (simulated)':API_BASE;document.getElementById('apiModeDisp').textContent=USE_MOCK?'Mock (Simulated)':'Live';}
+    const td=new Date().toISOString().split('T')[0];
+    const hd=document.getElementById('heroDate'),sd=document.getElementById('sDate');
+    if(hd&&!hd.value)hd.value=td;if(sd&&!sd.value)sd.value=td;
+}
+function togMob(){const m=document.getElementById('mobMenu'),i=document.getElementById('mobIcon');m.classList.toggle('on');i.className=m.classList.contains('on')?'fa-solid fa-xmark':'fa-solid fa-bars';}
+
+// ===== SEARCH =====
+function swapC(a,b){const f=document.getElementById(a),t=document.getElementById(b),v=f.value;f.value=t.value;t.value=v;}
+function fillR(f,t){document.getElementById('heroFrom').value=f;document.getElementById('heroTo').value=t;document.getElementById('heroDate').value=new Date().toISOString().split('T')[0];}
+function searchFromHero(){
+    const f=document.getElementById('heroFrom').value.trim(),t=document.getElementById('heroTo').value.trim();
+    if(!f||!t){toast('Enter departure and arrival cities','err');return;}
+    if(f.toLowerCase()===t.toLowerCase()){toast('Cities must be different','err');return;}
+    document.getElementById('sFrom').value=f;document.getElementById('sTo').value=t;document.getElementById('sDate').value=document.getElementById('heroDate').value;document.getElementById('sPax').value=document.getElementById('heroPax').value;
+    showSec('search');searchBuses();
+}
+async function searchBuses(){
+    const f=document.getElementById('sFrom').value.trim(),t=document.getElementById('sTo').value.trim(),d=document.getElementById('sDate').value,p=document.getElementById('sPax').value;
+    if(!f||!t){toast('Enter cities','err');return;}if(f.toLowerCase()===t.toLowerCase()){toast('Cities must differ','err');return;}if(!d){toast('Pick a date','err');return;}
+    document.getElementById('skel').style.display='block';document.getElementById('busList').innerHTML='';document.getElementById('noRes').style.display='none';document.getElementById('resHead').style.display='none';
+    try{
+        const data=await api('GET',`/buses?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}&date=${d}&passengers=${p}`);
+        sResults=data;document.getElementById('skel').style.display='none';
+        const fd=new Date(d+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+        if(!sResults.length){document.getElementById('noRes').style.display='block';return;}
+        document.getElementById('resHead').style.display='flex';
+        document.getElementById('resTitle').textContent=`${f} → ${t}`;
+        document.getElementById('resSub').textContent=`${fd} · ${sResults.length} bus${sResults.length>1?'es':''} · ${p} passenger${p>1?'s':''}`;
+        renderBuses(sResults,parseInt(p));toast(`Found ${sResults.length} buses`,'ok');
+    }catch(e){document.getElementById('skel').style.display='none';toast('Search failed: '+e.message,'err');}
+}
+function renderBuses(buses,pax){
+    document.getElementById('busList').innerHTML=buses.map(b=>{
+        const st='&#9733;'.repeat(Math.floor(b.rating))+(b.rating%1>=.5?'&#9734;':'');
+        const am=b.amenities.map(a=>`<span style="font-size:.72rem;padding:2px 8px;border-radius:4px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);">${a}</span>`).join('');
+        const tot=b.price*pax,left=Math.floor(Math.random()*15)+5;
+        return`<div class="bus-card" onclick="selBusFn('${b.id}',${pax})">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="flex-1" style="min-width:200px;"><div class="flex items-center gap-3 mb-2"><h3 style="font-weight:700;font-size:1.05rem;">${b.name}</h3><span class="badge badge-a">${b.type}</span></div><p style="font-size:.82rem;color:var(--muted);margin-bottom:8px;">${b.operator}</p><div class="flex flex-wrap gap-1.5">${am}</div></div>
+                <div class="flex items-center gap-6" style="min-width:280px;">
+                    <div class="text-center"><div style="font-weight:700;font-size:1.2rem;">${b.departTime}</div><div style="font-size:.78rem;color:var(--muted);">${b.from}</div></div>
+                    <div class="flex-1 flex flex-col items-center" style="min-width:80px;"><div style="font-size:.75rem;color:var(--muted);">${b.duration}</div><div style="width:100%;height:2px;background:var(--border);margin:4px 0;position:relative;"><div style="position:absolute;left:0;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--accent);"></div><div style="position:absolute;right:0;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--accent);"></div></div></div>
+                    <div class="text-center"><div style="font-weight:700;font-size:1.2rem;">${b.arriveTime}</div><div style="font-size:.78rem;color:var(--muted);">${b.to}</div></div>
+                </div>
+                <div class="text-right" style="min-width:120px;"><div style="color:var(--accent);font-weight:700;font-size:1.3rem;font-family:'Space Grotesk';">$${tot}</div><div style="font-size:.78rem;color:var(--muted);">$${b.price}/seat</div><div style="font-size:.78rem;color:${left<8?'var(--err)':'var(--ok)'};margin-top:4px;font-weight:600;">${left} left</div><div style="font-size:.78rem;color:var(--accent);margin-top:2px;">${st} ${b.rating}</div></div>
+            </div></div>`;
+    }).join('');
+}
+function sortBus(c){const p=parseInt(document.getElementById('sPax').value);if(c==='price')sResults.sort((a,b)=>a.price-b.price);else if(c==='dep')sResults.sort((a,b)=>a.departTime.localeCompare(b.departTime));else if(c==='dur')sResults.sort((a,b)=>parseInt(a.duration)-parseInt(b.duration));renderBuses(sResults,p);toast(`Sorted by ${c}`,'inf');}
+
+// ===== SEATS =====
+async function selBusFn(bid,pax){
+    selBus=DB.buses.find(b=>b.id===bid);if(!selBus)return;selSeats=[];
+    showSec('seat');
+    document.getElementById('sBN').textContent=selBus.name;document.getElementById('sDT').textContent=selBus.departTime;document.getElementById('sAT').textContent=selBus.arriveTime;document.getElementById('sFC').textContent=selBus.from;document.getElementById('sTC').textContent=selBus.to;document.getElementById('sDur').textContent=selBus.duration;document.getElementById('sBT').textContent=selBus.type;document.getElementById('sPr').textContent='$'+selBus.price;document.getElementById('sCnt').textContent='0 seats';document.getElementById('sTot').textContent='$0';document.getElementById('goBookBtn').disabled=true;
+    document.getElementById('seatGrid').innerHTML='<div class="spinner" style="margin:40px;"></div>';
+    try{const d=await api('GET',`/buses/${bid}/seats`);renderSeats(d.seats,pax);toast(`${d.seats.filter(s=>s.status==='available').length} seats available`,'ok');}catch(e){toast('Failed: '+e.message,'err');}
+}
+function renderSeats(seats,max){
+    const rows={};seats.forEach(s=>{if(!rows[s.row])rows[s.row]=[];rows[s.row].push(s);});
+    let h='';Object.keys(rows).forEach(r=>{h+=`<div class="flex items-center gap-2"><span style="width:24px;text-align:right;font-size:.75rem;color:var(--muted);font-family:'Space Grotesk';">${r}</span>`;rows[r].forEach(s=>{h+=`<div class="seat ${s.status==='booked'?'booked':''}" onclick="togSeat(this,'${s.label}',${max})">${s.label}</div>`;});h+='<span style="width:24px;"></span></div>';});
+    document.getElementById('seatGrid').innerHTML=h;
+}
+function togSeat(el,label,max){
+    if(el.classList.contains('booked'))return;
+    if(el.classList.contains('sel')){el.classList.remove('sel');selSeats=selSeats.filter(s=>s!==label);}
+    else{if(selSeats.length>=max){toast(`Max ${max} seats`,'err');return;}el.classList.add('sel');selSeats.push(label);}
+    document.getElementById('sCnt').textContent=`${selSeats.length} seat${selSeats.length!==1?'s':''}`;document.getElementById('sTot').textContent='$'+(selSeats.length*selBus.price);document.getElementById('goBookBtn').disabled=!selSeats.length;
+}
+
+// ===== BOOKING =====
+function goBook(){
+    if(!selSeats.length){toast('Select seats','err');return;}
+    showSec('booking');
+    document.getElementById('paxForms').innerHTML=selSeats.map((s,i)=>`<div style="padding:16px;background:var(--bg2);border-radius:10px;border:1px solid var(--border);margin-bottom:12px;"><div class="flex items-center justify-between mb-3"><h4 style="font-weight:700;font-size:.95rem;">Passenger ${i+1}</h4><span class="badge badge-a">Seat ${s}</span></div><div class="grid sm:grid-cols-2 gap-3"><div><label class="fl">Full Name</label><input type="text" class="fi pn" placeholder="John Doe" data-seat="${s}"></div><div><label class="fl">Age</label><input type="number" class="fi pa" placeholder="25" min="1" max="120" data-seat="${s}"></div><div><label class="fl">Gender</label><select class="fi pg" data-seat="${s}"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div><div><label class="fl">ID Number</label><input type="text" class="fi pi" placeholder="Passport or ID" data-seat="${s}"></div></div></div>`).join('');
+    const base=selSeats.length*selBus.price,fee=selSeats.length*2.5,tax=Math.round((base+fee)*.05*100)/100;
+    document.getElementById('smN').textContent=selSeats.length;document.getElementById('smB').textContent='$'+base.toFixed(2);document.getElementById('smF').textContent='$'+fee.toFixed(2);document.getElementById('smT').textContent='$'+tax.toFixed(2);document.getElementById('smTot').textContent='$'+(base+fee+tax).toFixed(2);
+    document.querySelectorAll('input[name="pay"]').forEach(r=>r.addEventListener('change',updPaySty));updPaySty();
+}
+function updPaySty(){const s=document.querySelector('input[name="pay"]:checked').value;['pCard','pUpi','pCash'].forEach(id=>{const e=document.getElementById(id);e.style.borderColor='var(--border)';e.querySelector('i').style.color='var(--muted)';});const m={card:'pCard',upi:'pUpi',cash:'pCash'};const e=document.getElementById(m[s]);e.style.borderColor='var(--accent)';e.querySelector('i').style.color='var(--accent)';}
+
+async function confirmBook(){
+    const ns=document.querySelectorAll('.pn'),as=document.querySelectorAll('.pa'),gs=document.querySelectorAll('.pg'),is=document.querySelectorAll('.pi');
+    for(let i=0;i<ns.length;i++){if(!ns[i].value.trim()){toast(`Enter name for Passenger ${i+1}`,'err');ns[i].focus();return;}if(!as[i].value){toast(`Enter age for Passenger ${i+1}`,'err');as[i].focus();return;}if(!gs[i].value){toast(`Select gender for Passenger ${i+1}`,'err');return;}if(!is[i].value.trim()){toast(`Enter ID for Passenger ${i+1}`,'err');is[i].focus();return;}}
+    const em=document.getElementById('cEm').value.trim(),ph=document.getElementById('cPh').value.trim();
+    if(!em){toast('Enter email','err');return;}if(!ph){toast('Enter phone','err');return;}
+    const pax=[];ns.forEach((n,i)=>pax.push({name:n.value.trim(),age:parseInt(as[i].value),gender:gs[i].value,idNumber:is[i].value.trim(),seat:selSeats[i]}));
+    const base=selSeats.length*selBus.price,fee=selSeats.length*2.5,tax=Math.round((base+fee)*.05*100)/100;
+    const payload={busId:selBus.id,busName:selBus.name,busType:selBus.type,from:selBus.from,to:selBus.to,departTime:selBus.departTime,arriveTime:selBus.arriveTime,duration:selBus.duration,date:document.getElementById('sDate').value,passengers:pax,seats:selSeats,contactEmail:em,contactPhone:ph,paymentMethod:document.querySelector('input[name="pay"]:checked').value,baseFare:base,serviceFee:fee,tax,totalAmount:base+fee+tax};
+    const btn=document.getElementById('confBtn');btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:20px;height:20px;border-width:2px;margin:0 auto;"></div>';
+    try{const bk=await api('POST','/bookings',payload);toast('Booking confirmed! '+bk.id,'ok');showTick(bk);}catch(e){toast('Failed: '+e.message,'err');btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-lock" style="margin-right:8px;"></i>Confirm Booking';}
+}
+function showTick(b){
+    showSec('ticket');
+    document.getElementById('tBN').textContent=b.busName;document.getElementById('tBT').textContent=b.busType;document.getElementById('tDep').textContent=b.departTime;document.getElementById('tAr').textContent=b.arriveTime;document.getElementById('tFr').textContent=b.from;document.getElementById('tTo').textContent=b.to;document.getElementById('tDu').textContent=b.duration;document.getElementById('tDa').textContent=new Date(b.date+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});document.getElementById('tId').textContent=b.id;document.getElementById('tSe').textContent=b.seats.join(', ');document.getElementById('tPa').textContent=b.passengers.map(p=>p.name).join(', ');document.getElementById('tTo2').textContent='$'+b.totalAmount.toFixed(2);
+}
+
+// ===== MY BOOKINGS =====
+async function loadBk(){
+    const c=document.getElementById('bkList'),n=document.getElementById('noBk');
+    c.innerHTML='<div class="skeleton" style="height:140px;margin-bottom:16px;"></div><div class="skeleton" style="height:140px;"></div>';
+    try{
+        const bks=await api('GET','/bookings');
+        if(!bks.length){c.innerHTML='';n.style.display='block';return;}
+        n.style.display='none';
+        c.innerHTML=bks.map(b=>{
+            const sc=b.status==='confirmed'?'badge-ok':'badge-err';
+            const df=new Date(b.date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+            const ba=new Date(b.bookedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+            return`<div class="s-card p-5 mb-4"><div class="flex flex-wrap items-start justify-between gap-4"><div class="flex-1" style="min-width:200px;"><div class="flex items-center gap-3 mb-2"><h3 style="font-weight:700;">${b.busName}</h3><span class="badge ${sc}">${b.status.toUpperCase()}</span></div><div style="font-size:.82rem;color:var(--muted);margin-bottom:4px;"><i class="fa-solid fa-calendar" style="margin-right:4px;"></i>${df} · <i class="fa-solid fa-user" style="margin-right:4px;"></i>${b.passengers.map(p=>p.name).join(', ')}</div><div style="font-size:.82rem;color:var(--muted);"><i class="fa-solid fa-couch" style="margin-right:4px;"></i>${b.seats.join(', ')} · <i class="fa-solid fa-clock" style="margin-right:4px;"></i>${b.departTime} → ${b.arriveTime}</div><div style="font-size:.78rem;color:var(--muted);margin-top:4px;">${ba} · ${b.id}</div></div><div class="text-right"><div style="font-weight:700;color:var(--accent);font-size:1.2rem;font-family:'Space Grotesk';">$${b.totalAmount.toFixed(2)}</div><div style="font-size:.82rem;color:var(--muted);">${b.from} → ${b.to}</div>${b.status==='confirmed'?`<button class="btn-o" style="padding:6px 14px;font-size:.75rem;margin-top:8px;color:var(--err);border-color:var(--err);" onclick="openCan('${b.id}')">Cancel</button>`:''}</div></div></div>`;
+        }).join('');
+    }catch(e){c.innerHTML=`<p style="color:var(--err);text-align:center;padding:40px;">${e.message}</p>`;}
+}
+function openCan(id){cancelId=id;document.getElementById('canModal').classList.add('on');}
+function closeCan(){cancelId=null;document.getElementById('canModal').classList.remove('on');}
+async function execCan(){
+    if(!cancelId)return;const btn=document.getElementById('canBtn');btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:18px;height:18px;border-width:2px;margin:0 auto;"></div>';
+    try{await api('DELETE',`/bookings/${cancelId}`);toast(`Cancelled ${cancelId}`,'ok');closeCan();loadBk();}catch(e){toast('Failed: '+e.message,'err');}finally{btn.disabled=false;btn.textContent='Yes, Cancel';}
+}
+
+// ===== PARTICLES =====
+function initAuthP(){
+    const cv=document.getElementById('authPC');if(!cv)return;const ctx=cv.getContext('2d');let ps=[];
+    function rs(){cv.width=window.innerWidth;cv.height=window.innerHeight;}
+    function cr(){ps=[];const n=Math.floor(cv.width*cv.height/25000);for(let i=0;i<n;i++)ps.push({x:Math.random()*cv.width,y:Math.random()*cv.height,s:Math.random()*2+.5,dx:(Math.random()-.5)*.25,dy:(Math.random()-.5)*.25,o:Math.random()*.4+.1});}
+    function an(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.dx;p.y+=p.dy;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.5,p.s),0,Math.PI*2);ctx.fillStyle=`rgba(232,155,45,${p.o})`;ctx.fill();});for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.beginPath();ctx.moveTo(ps[i].x,ps[i].y);ctx.lineTo(ps[j].x,ps[j].y);ctx.strokeStyle=`rgba(232,155,45,${.05*(1-d/100)})`;ctx.lineWidth=.5;ctx.stroke();}}requestAnimationFrame(an);}
+    rs();cr();an();window.addEventListener('resize',()=>{rs();cr();});
+}
+let heroPInit=false;
+function initHeroP(){
+    if(heroPInit)return;heroPInit=true;
+    const cv=document.getElementById('particles-canvas');if(!cv)return;const ctx=cv.getContext('2d');let ps=[];
+    function rs(){const h=document.getElementById('heroSec');cv.width=h.offsetWidth;cv.height=h.offsetHeight;}
+    function cr(){ps=[];const n=Math.floor(cv.width*cv.height/18000);for(let i=0;i<n;i++)ps.push({x:Math.random()*cv.width,y:Math.random()*cv.height,s:Math.random()*2+.5,dx:(Math.random()-.5)*.3,dy:(Math.random()-.5)*.3,o:Math.random()*.5+.1});}
+    function an(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.dx;p.y+=p.dy;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.5,p.s),0,Math.PI*2);ctx.fillStyle=`rgba(232,155,45,${p.o})`;ctx.fill();});for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.beginPath();ctx.moveTo(ps[i].x,ps[i].y);ctx.lineTo(ps[j].x,ps[j].y);ctx.strokeStyle=`rgba(232,155,45,${.06*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke();}}requestAnimationFrame(an);}
+    rs();cr();an();window.addEventListener('resize',()=>{rs();cr();});
+}
+
+// ===== COUNTERS =====
+function animCnt(){document.querySelectorAll('.stat-n[data-target]').forEach(c=>{const t=parseInt(c.dataset.target),dur=2000,st=performance.now();function up(ct){const p=Math.min((ct-st)/dur,1),e=1-Math.pow(1-p,3);c.textContent=Math.round(t*e).toLocaleString()+'+';if(p<1)requestAnimationFrame(up);}requestAnimationFrame(up);});}
+
+// ===== SCROLL NAV =====
+window.addEventListener('scroll',()=>{const n=document.getElementById('mainNav');if(n)n.classList.toggle('scrolled',window.scrollY>20);});
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded',()=>{
+    const td=new Date().toISOString().split('T')[0];
+    document.getElementById('heroDate').value=td;
+    initAuthP();
+    checkSess();
+});
+</script>
+</body>
+</html>
